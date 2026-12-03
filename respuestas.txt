@@ -1,0 +1,42 @@
+Uso de asistentes de IA: se utilizó copilot para verificar la correctitud de las implementaciones finales. 
+
+Problema 1(c)
+
+Al agregar prela(ci4721, ma1111), la consulta prelacion_total(ma1111, X) primero devuelve los sucesores directos y los 
+que encuentra al recorrer el grafo. Cómo se realliza una búsqueda en profundidad se devuelve a ma1111 por el ciclo 
+ma1111 -> ci2525 -> ci2526 -> ci2527 -> ci3725 -> ci4721 -> ma1111. La cláusula recursiva vuelve a recorrer ese ciclo 
+indefinidamente en profundidad, produciendo respuestas repetidas y sin agotar la búsqueda. Por eso, al pedir todas las 
+respuestas, la consulta no termina.
+
+prelacion_total(ci3661, ma1111) falla. La búsqueda avanza siguiendo aristas desde ci3661, y no existe ninguna arista 
+que salga de ci3661; el ciclo que termina en ma1111 no es alcanzable en esa dirección.
+
+Con las cláusulas en el orden base primero y recursiva después, la búsqueda puede devolver respuestas base antes de 
+profundizar en el ciclo. Si se pone primero la cláusula recursiva, prelacion_total(ma1111, X) entra en la rama que 
+alcanza el ciclo antes de probar el caso base de ma1111; por búsqueda en profundidad, se queda recorriendo esa rama 
+y no llega a devolver esas respuestas base. Para prelacion_total(ci3661, ma1111), la recursión no encuentra aristas 
+salientes y luego el caso base también falla, por lo que la consulta falla.
+
+Si en el cuerpo recursivo se invierten los objetivos, escribiendo primero prelacion_total(C, B) y después prela(A, C), 
+la llamada recursiva comienza con C sin instanciar. En una consulta con variables, esa llamada enumera relaciones y 
+vuelve a expandirse recursivamente antes de comprobar la arista que debería limitar el recorrido. Con el ciclo, la 
+búsqueda puede profundizar indefinidamente y no completar la enumeración; incluso prelacion_total(ci3661, ma1111) 
+puede quedar buscando candidatos para C en vez de fallar rápidamente. El orden de objetivos cambia el árbol de búsqueda 
+aunque no cambie la intención declarativa de la regla.
+
+Problema 2(c)
+
+aplazado(kyoko) tiene dos pruebas: nota(kyoko, ma1111, 35) y nota(kyoko, ci3725, 48). Por eso devuelve éxito dos veces 
+al pedir más respuestas. No es un error: el predicado expresa que existe una materia con nota reprobatoria, y cada 
+hecho distinto que satisface la regla constituye una prueba.
+
+Problema 2(e)
+
+companeros(madoka, homura) tiene éxito dos veces porque ambos cursan ci2613 y ci3661. Cada materia común es una prueba 
+distinta de la regla; la respuesta se repite aunque el par de estudiantes sea el mismo.
+
+Si E1 \== E2 aparece al principio, con la consulta companeros(X, Y), X e Y son variables distintas y la condición tiene 
+éxito antes de que estén instanciadas. Después, cursa puede instanciarlas con el mismo estudiante y materia, por lo 
+que aparecen pares consigo mismos. Si la condición se deja al final, primero se ligan ambos estudiantes y entonces se 
+descartan los casos en que son el mismo.
+

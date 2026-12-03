@@ -1,8 +1,8 @@
 % =====================================================================
 %  CI-3661 — Tarea 2 (Prolog) — Septiembre–Diciembre 2026
 %  Problema 2: base de datos académica
-%  Nombre:
-%  Carnet:
+%  Nombre: Carlos Bisogno
+%  Carnet: 22-10041
 % =====================================================================
 :- encoding(utf8).
 
@@ -46,14 +46,40 @@ requisitos(ci2525, [ma1111]).
 
 % ------------------------------------------------- Problema 2
 
-% profesor_de(?Profesor, ?Estudiante)
+% profesor_de(?Profesor, ?Estudiante): Profesor da o dio clases a Estudiante en alguna materia.
+profesor_de(P, E) :-
+    dicta(P, M),
+    cursa(E, M).
 
-% aprobado(?Estudiante, ?Materia)
 
-% aplazado(?Estudiante)
+% aprobado(?Estudiante, ?Materia): Estudiante cursa o cursó Materia y obtuvo nota aprobatoria.
+aprobado(E, M) :-
+    cursa(E, M),
+    nota(E, M, N),
+    N >= 50.
 
-% aprobo_todas(?Estudiante, +Materias)
 
-% puede_inscribir(?Estudiante, ?Materia)
+% aplazado(?Estudiante): Estudiante tiene una nota reprobatoria en alguna materia.
+aplazado(E) :-
+    nota(E, _, N),
+    N < 50.
 
-% companeros(?E1, ?E2)
+
+% aprobo_todas(?Estudiante, +Materias): Estudiante aprobó cada materia de Materias.
+aprobo_todas(_, []).
+aprobo_todas(E, [M|Ms]) :-
+    aprobado(E, M),
+    aprobo_todas(E, Ms).
+
+
+% puede_inscribir(?Estudiante, ?Materia): Estudiante aprobó todos los requisitos registrados de Materia.
+puede_inscribir(E, M) :-
+    requisitos(M, Ms),
+    aprobo_todas(E, Ms).
+
+
+% companeros(?E1, ?E2): E1 y E2 son estudiantes distintos con alguna materia cursada en común.
+companeros(E1, E2) :-
+    cursa(E1, M),
+    cursa(E2, M),
+    E1 \== E2.
