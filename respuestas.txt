@@ -1,4 +1,5 @@
-Uso de asistentes de IA: se utilizó copilot para verificar la correctitud de las implementaciones finales. 
+Uso de asistentes de IA: se utilizó copilot para verificar la correctitud de las implementaciones finales. También
+se usó para complementar la respuesta en el problema 3(c)
 
 Problema 1(c)
 
@@ -40,3 +41,59 @@ Si E1 \== E2 aparece al principio, con la consulta companeros(X, Y), X e Y son v
 que aparecen pares consigo mismos. Si la condición se deja al final, primero se ligan ambos estudiantes y entonces se 
 descartan los casos en que son el mismo.
 
+Problema 3(c)
+
+Usando D = [2,2,1,0,0,4,1], su compresión es CD = [2-2,1-1,0-2,4-1,1-1].
+
+comprimir
+
+(+,+) Consulta: comprimir([2,2,1,0,0,4,1], [2-2,1-1,0-2,4-1,1-1]).
+Respuesta: true.
+La lista y su codificación satisfacen las corridas consecutivas del algoritmo.
+
+(+,-) Consulta: comprimir([2,2,1,0,0,4,1], C).
+Respuesta: C = [2-2, 1-1, 0-2, 4-1, 1-1].
+El primer argumento instanciado permite contar cada corrida y construir la salida.
+
+(-,+) Consulta: comprimir(L, [2-2,1-1,0-2,4-1,1-1]).
+Respuesta: L = [2, 2, 1, 0, 0, 4, 1].
+La cantidad de cada corrida guía la construcción de la lista; después se comprueba que las corridas consecutivas 
+tengan elementos distintos.
+
+(-,-) Consulta: comprimir(L, C).
+Primeras respuestas:
+L = [], C = [];
+L = [_A], C = [_A-1];
+L = [_A, _B], C = [_A-1, _B-1].
+Al pedir respuestas sucesivas, se siguen generando listas y codificaciones; la enumeración no termina.
+La relación puede generar listas arbitrarias y su codificación; hay infinitas soluciones.
+La cláusula que deja la corrida en el elemento siguiente es una alternativa, no una detención definitiva: Prolog puede 
+retroceder y extender la corrida si el resto de la regla falla. La condición X \== Y permite que esa alternativa solo 
+cierre en un límite distinto. Con ambos argumentos libres también puede generarse una corrida repetida, por ejemplo 
+comprimir([A,A], [A-2]); no es cierto que solo se generen elementos distintos.
+
+expandir
+
+(+,+) Consulta: expandir([2-2,1-1,0-2,4-1,1-1], [2,2,1,0,0,4,1]).
+Respuesta: true.
+Cada par positivo se expande a la cantidad indicada y las corridas se concatenan.
+
+(+,-) Consulta: expandir([2-2,1-1,0-2,4-1,1-1], L).
+Respuesta: L = [2, 2, 1, 0, 0, 4, 1].
+La codificación determina el tamaño de cada corrida y, por tanto, la lista resultante.
+
+(-,+) Consulta: expandir(C, [2,2,1,0,0,4,1]).
+Respuesta: error de instanciación aritmética.
+El predicado requiere que las cantidades estén dadas para evaluar N > 0.
+
+(-,-) Consulta: expandir(C, L).
+Primera respuesta: C = [], L = [].
+Al pedir otra respuesta, ocurre un error de instanciación aritmética en N > 0, porque la cláusula recursiva necesita 
+una cantidad instanciada.
+
+Sí, una relación puede funcionar en los modos (+,-) y (-,+), pero no basta con invertir la consulta a una regla 
+operacional. En comprimir, la corrida se construye con unificación y la diferencia entre corridas se comprueba 
+después de procesar el resto, cuando el siguiente elemento ya puede estar instanciado. En expandir habría que 
+implementar de forma análoga el conteo de elementos iguales para inferir las cantidades, sin depender de N > 0 
+cuando N aún está libre. Con ambos argumentos libres hay infinitas listas posibles, así que no se puede esperar 
+que la búsqueda enumere todas y termine.
